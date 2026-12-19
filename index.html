@@ -233,7 +233,6 @@
   </div>
 
   <script>
-    // Преводи за интерфейса (EN / BG)
     const i18n = {
       en: {
         lang: "Language", currency: "Currency", start: "Campaign Start", end: "Campaign End",
@@ -270,13 +269,6 @@
       valProspectRate: document.getElementById("val-prospect-rate")
     };
 
-    // Ограничава процента на отговорите, за да се избегне деление на 0
-    function clampRate(value) {
-      const num = Number(value);
-      if (!Number.isFinite(num) || num <= 0) return 0.1;
-      return Math.min(100, num);
-    }
-
     function getMonthsCount(startStr, endStr) {
       const s = new Date(startStr);
       const e = new Date(endStr);
@@ -301,14 +293,11 @@
 
       const revenue = Math.max(0, Number(els.revenue.value) || 0);
       const aov = Math.max(1, Number(els.aov.value) || 1);
-      const leadRate = clampRate(els.leadRate.value);
-      const prospectRate = clampRate(els.prospectRate.value);
+      const leadRate = Math.max(0.1, Number(els.leadRate.value) || 1);
+      const prospectRate = Math.max(0.1, Number(els.prospectRate.value) || 1);
 
-      // Формула 01: Customers = Total Revenue / Avg. Order Value
       const customers = Math.ceil(revenue / aov);
-      // Формула 02: Leads = (Customers * 100) / Lead Response Rate
       const leads = Math.ceil((customers * 100) / leadRate);
-      // Формула 03: Prospects = (Leads * 100) / Prospect Response Rate
       const prospects = Math.ceil((leads * 100) / prospectRate);
 
       els.valCustomers.textContent = customers;
@@ -326,7 +315,6 @@
       els.valLeadRate.textContent = `${leadRate.toFixed(2)}%`;
       els.valProspectRate.textContent = `${prospectRate.toFixed(2)}%`;
 
-      // Пропорционално разпределение по месеци за визуализацията
       const months = getMonthsCount(els.startDate.value, els.endDate.value);
       els.chart.innerHTML = "";
       for (let m = 1; m <= months; m++) {
