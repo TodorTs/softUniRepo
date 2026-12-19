@@ -136,7 +136,8 @@
       padding: 0;
       accent-color: #dce5ee;
     }
-    @media (max-width: 900px) {
+    /* Responsive breakpoint for tablets/mobile */
+@media (max-width: 900px) {
       .app, .top-grid { grid-template-columns: 1fr; }
     }
   </style>
@@ -278,7 +279,7 @@
     }
 
     function update() {
-      const t = i18n[els.lang.value] || i18n.en;
+      const t = i18n[els.lang.value] || i18n.en; // Currency: USD/EUR/BGN
       document.getElementById("lbl-lang").textContent = t.lang;
       document.getElementById("lbl-currency").textContent = t.currency;
       document.getElementById("lbl-start").textContent = t.start;
@@ -332,7 +333,7 @@
         row.innerHTML = `
           <span>${m}</span>
           <div class="stacked" title="${t.month} #${m} — ${t.prospects}: ${pM}, ${t.leads}: ${lM}, ${t.customers}: ${cM}">
-            <div class="seg-cust" style="width:${Math.max(2, cW * 0.25)}%"></div>
+          <div class="seg-cust" style="width:${Math.max(3, cW * 0.25)}%"></div>
             <div class="seg-lead" style="width:${Math.max(4, lW * 0.35)}%"></div>
             <div class="seg-pros" style="width:${Math.max(8, pW * 0.4)}%"></div>
           </div>
