@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LeadPredictor Calculator</title>
+  <style>
+    :root {
+      --bg: #0f1720;
+      --panel: #16202c;
+      --card: #1d2a38;
+      --border: #2c3e50;
+      --text: #e6edf3;
+      --muted: #9fb0c2;
+      --accent: #6c859e;
+      --accent-soft: #3b4d61;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+    }
+    .app {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 290px 1fr;
+      gap: 16px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .sidebar, .main {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .brand {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      margin-bottom: 4px;
+    }
+    .brand span { font-weight: 400; color: var(--muted); }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    label { font-size: 0.85rem; color: var(--muted); }
+    input, select {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+    }
+    .top-grid {
+      display: grid;
+      grid-template-columns: 1fr 270px;
+      gap: 16px;
+    }
+    .box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .cards { display: flex; flex-direction: column; gap: 12px; }
+    .stat-card {
+      background: linear-gradient(135deg, #2b3948, #4b5d70);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .stat-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 700;
+      margin: 8px 0;
+    }
+    .bar-bg {
+      height: 8px;
+      background: rgba(0,0,0,0.25);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: #e6edf3;
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+    .chart-row {
+      display: grid;
+      grid-template-columns: 42px 1fr;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .stacked {
+      display: flex;
+      height: 28px;
+      border-radius: 4px;
+      overflow: hidden;
+      background: var(--card);
+    }
+    .seg-cust { background: #c5d0dc; }
+    .seg-lead { background: #8999ab; }
+    .seg-pros { background: #5a6b7d; }
+    .tooltip {
+      margin-top: 8px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .sliders { display: flex; flex-direction: column; gap: 14px; }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+    }
+    input[type="range"] {
+      width: 100%;
+      padding: 0;
+      accent-color: #dce5ee;
+    }
+    @media (max-width: 900px) {
+      .app, .top-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">Lead<span>Predictor</span></div>
+
+      <div class="field">
+        <label for="lang" id="lbl-lang">Language</label>
+        <select id="lang">
+          <option value="en" selected>English</option>
+          <option value="bg">Български</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="currency" id="lbl-currency">Currency</label>
+        <select id="currency">
+          <option value="USD" selected>$ US Dollar</option>
+          <option value="EUR">€ Euro</option>
+          <option value="BGN">лв Bulgarian Lev</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="startDate" id="lbl-start">Campaign Start</label>
+        <input type="date" id="startDate" value="2026-05-08" />
+      </div>
+
+      <div class="field">
+        <label for="endDate" id="lbl-end">Campaign End</label>
+        <input type="date" id="endDate" value="2026-11-04" />
+      </div>
+
+      <div class="field">
+        <label for="revenue" id="lbl-rev">Total Revenue</label>
+        <input type="number" id="revenue" min="0" step="100" value="10000" />
+      </div>
+
+      <div class="field">
+        <label for="aov" id="lbl-aov">Avg. Order Value</label>
+        <input type="number" id="aov" min="1" step="50" value="1000" />
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="top-grid">
+        <section class="box">
+          <div id="chart"></div>
+          <div class="tooltip" id="chart-summary"></div>
+        </section>
+
+        <section class="cards">
+          <div class="stat-card">
+            <div class="stat-top"><span id="lbl-prospects">Prospects</span><span>100%</span></div>
+            <div class="stat-value" id="val-prospects">125</div>
+            <div class="bar-bg"><div class="bar-fill" style="width:100%"></div></div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-top"><span id="lbl-leads">Leads</span><span id="pct-leads">20%</span></div>
+            <div class="stat-value" id="val-leads">25</div>
+            <div class="bar-bg"><div class="bar-fill" id="bar-leads" style="width:20%"></div></div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-top"><span id="lbl-customers">Customers</span><span id="pct-customers">8%</span></div>
+            <div class="stat-value" id="val-customers">10</div>
+            <div class="bar-bg"><div class="bar-fill" id="bar-customers" style="width:8%"></div></div>
+          </div>
+        </section>
+      </div>
+
+      <section class="box sliders">
+        <div>
+          <div class="slider-head">
+            <span id="lbl-lead-rate">Lead Response Rate</span>
+            <strong id="val-lead-rate">40.00%</strong>
+          </div>
+          <input type="range" id="leadRate" min="1" max="100" step="0.5" value="40" />
+        </div>
+
+        <div>
+          <div class="slider-head">
+            <span id="lbl-prospect-rate">Prospect Response Rate</span>
+            <strong id="val-prospect-rate">20.00%</strong>
+          </div>
+          <input type="range" id="prospectRate" min="1" max="100" step="0.5" value="20" />
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const i18n = {
+      en: {
+        lang: "Language", currency: "Currency", start: "Campaign Start", end: "Campaign End",
+        rev: "Total Revenue", aov: "Avg. Order Value", prospects: "Prospects",
+        leads: "Leads", customers: "Customers", leadRate: "Lead Response Rate",
+        prospectRate: "Prospect Response Rate", month: "Month"
+      },
+      bg: {
+        lang: "Език", currency: "Валута", start: "Начало на кампания", end: "Край на кампания",
+        rev: "Общ оборот", aov: "Средна стойност на поръчка", prospects: "Контакти",
+        leads: "Потенциални клиенти", customers: "Клиенти", leadRate: "Отговори от leads",
+        prospectRate: "Отговори от контакти", month: "Месец"
+      }
+    };
+
+    const els = {
+      lang: document.getElementById("lang"),
+      startDate: document.getElementById("startDate"),
+      endDate: document.getElementById("endDate"),
+      revenue: document.getElementById("revenue"),
+      aov: document.getElementById("aov"),
+      leadRate: document.getElementById("leadRate"),
+      prospectRate: document.getElementById("prospectRate"),
+      chart: document.getElementById("chart"),
+      chartSummary: document.getElementById("chart-summary"),
+      valProspects: document.getElementById("val-prospects"),
+      valLeads: document.getElementById("val-leads"),
+      valCustomers: document.getElementById("val-customers"),
+      pctLeads: document.getElementById("pct-leads"),
+      pctCustomers: document.getElementById("pct-customers"),
+      barLeads: document.getElementById("bar-leads"),
+      barCustomers: document.getElementById("bar-customers"),
+      valLeadRate: document.getElementById("val-lead-rate"),
+      valProspectRate: document.getElementById("val-prospect-rate")
+    };
+
+    function getMonthsCount(startStr, endStr) {
+      const s = new Date(startStr);
+      const e = new Date(endStr);
+      if (isNaN(s) || isNaN(e) || e <= s) return 6;
+      const diff = (e.getFullYear() - s.getFullYear()) * 12 + (e.getMonth() - s.getMonth()) + 1;
+      return Math.max(1, Math.min(24, diff));
+    }
+
+    function update() {
+      const t = i18n[els.lang.value] || i18n.en;
+      document.getElementById("lbl-lang").textContent = t.lang;
+      document.getElementById("lbl-currency").textContent = t.currency;
+      document.getElementById("lbl-start").textContent = t.start;
+      document.getElementById("lbl-end").textContent = t.end;
+      document.getElementById("lbl-rev").textContent = t.rev;
+      document.getElementById("lbl-aov").textContent = t.aov;
+      document.getElementById("lbl-prospects").textContent = t.prospects;
+      document.getElementById("lbl-leads").textContent = t.leads;
+      document.getElementById("lbl-customers").textContent = t.customers;
+      document.getElementById("lbl-lead-rate").textContent = t.leadRate;
+      document.getElementById("lbl-prospect-rate").textContent = t.prospectRate;
+
+      const revenue = Math.max(0, Number(els.revenue.value) || 0);
+      const aov = Math.max(1, Number(els.aov.value) || 1);
+      const leadRate = Math.max(0.1, Number(els.leadRate.value) || 1);
+      const prospectRate = Math.max(0.1, Number(els.prospectRate.value) || 1);
+
+      const customers = Math.ceil(revenue / aov);
+      const leads = Math.ceil((customers * 100) / leadRate);
+      const prospects = Math.ceil((leads * 100) / prospectRate);
+
+      els.valCustomers.textContent = customers;
+      els.valLeads.textContent = leads;
+      els.valProspects.textContent = prospects;
+
+      const leadShare = prospects > 0 ? Math.round((leads / prospects) * 100) : 0;
+      const custShare = prospects > 0 ? Math.round((customers / prospects) * 100) : 0;
+
+      els.pctLeads.textContent = `${leadShare}%`;
+      els.pctCustomers.textContent = `${custShare}%`;
+      els.barLeads.style.width = `${Math.min(100, leadShare)}%`;
+      els.barCustomers.style.width = `${Math.min(100, custShare)}%`;
+
+      els.valLeadRate.textContent = `${leadRate.toFixed(2)}%`;
+      els.valProspectRate.textContent = `${prospectRate.toFixed(2)}%`;
+
+      const months = getMonthsCount(els.startDate.value, els.endDate.value);
+      els.chart.innerHTML = "";
+      for (let m = 1; m <= months; m++) {
+        const ratio = m / months;
+        const pM = Math.round(prospects * ratio);
+        const lM = Math.round(leads * ratio);
+        const cM = Math.round(customers * ratio);
+
+        const pW = prospects > 0 ? (pM / prospects) * 100 : 0;
+        const lW = prospects > 0 ? (lM / prospects) * 100 : 0;
+        const cW = prospects > 0 ? (cM / prospects) * 100 : 0;
+
+        const row = document.createElement("div");
+        row.className = "chart-row";
+        row.innerHTML = `
+          <span>${m}</span>
+          <div class="stacked" title="${t.month} #${m} — ${t.prospects}: ${pM}, ${t.leads}: ${lM}, ${t.customers}: ${cM}">
+            <div class="seg-cust" style="width:${Math.max(2, cW * 0.25)}%"></div>
+            <div class="seg-lead" style="width:${Math.max(4, lW * 0.35)}%"></div>
+            <div class="seg-pros" style="width:${Math.max(8, pW * 0.4)}%"></div>
+          </div>
+        `;
+        els.chart.appendChild(row);
+      }
+      els.chartSummary.textContent = `${t.month} #${Math.ceil(months / 2)} — ${t.prospects}: ${Math.round(prospects * 0.5)}, ${t.leads}: ${Math.round(leads * 0.5)}, ${t.customers}: ${Math.round(customers * 0.5)}`;
+    }
+
+    document.querySelectorAll("input, select").forEach(el => el.addEventListener("input", update));
+    update();
+  </script>
+</body>
+</html>
